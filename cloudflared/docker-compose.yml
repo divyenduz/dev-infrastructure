@@ -1,0 +1,20 @@
+version: "3.9"
+
+services:
+  cf-access-pg:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command:
+      - access
+      - tcp
+      - --hostname
+      - ${CF_ACCESS_HOSTNAME:?CF_ACCESS_HOSTNAME is required (e.g., pg.zoid.dev)}
+      - --listener
+      - 0.0.0.0:${LOCAL_PORT:-5433}
+      - --service-token-id
+      - ${CF_SERVICE_TOKEN_ID:?CF_SERVICE_TOKEN_ID is required}
+      - --service-token-secret
+      - ${CF_SERVICE_TOKEN_SECRET:?CF_SERVICE_TOKEN_SECRET is required}
+    ports:
+      - ${HOST_PORT:-5433}:${LOCAL_PORT:-5433}
+
